@@ -23,11 +23,41 @@ model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique
   name         String
+  apellido1    String
+  apellido2    String?
+  telefono     String
   passwordHash String
   role         Role     @default(CLIENTE)
   createdAt    DateTime @default(now())
-  tasks        Task[]
-  media        Media[]
+
+  tasks  Task[]
+  media  Media[]
+  taller Taller?
+  coches Coche[]
+}
+
+model Taller {
+  id              Int    @id @default(autoincrement())
+  cif             String @unique
+  nombreTaller    String
+  tipoTaller      String
+  direccionTaller String
+  puntosTaller    Float  @default(0)
+  horarioTaller   String
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Coche {
+  id             Int    @id @default(autoincrement())
+  matricula      String @unique
+  modelo         String
+  marca          String
+  numeroBastidor String @unique
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Task {
