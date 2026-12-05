@@ -9,6 +9,11 @@ import {
   updateCitaEstadoCtrl,
   cancelCitaCtrl,
 } from './citas.controller.js';
+import { validate } from '../../middleware/validate.js';
+import {
+  createCitaSchema,
+  updateCitaEstadoSchema,
+} from './citas.schema.js';
 
 const router = Router();
 
@@ -74,6 +79,7 @@ router.post(
   '/',
   auth,
   requireRole('CLIENTE'),
+  validate(createCitaSchema),
   createCitaCtrl,
 );
 
@@ -93,6 +99,7 @@ router.patch(
   '/:id/estado',
   auth,
   requireRole('TALLER'),
+  validate(updateCitaEstadoSchema),
   updateCitaEstadoCtrl,
 );
 
