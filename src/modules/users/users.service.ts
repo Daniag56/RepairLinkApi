@@ -98,3 +98,20 @@ export async function changePassword(userId: number, currentPassword: string, ne
   return { message: 'Contraseña actualizada correctamente' };
 }
 
+export async function listClients() {
+  return prisma.user.findMany({
+    where: { role: 'CLIENTE' },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      apellido1: true,
+      apellido2: true,
+      telefono: true,
+      role: true,
+      createdAt: true,
+    },
+    orderBy: { id: 'asc' },
+  });
+}
+
