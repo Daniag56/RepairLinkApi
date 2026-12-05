@@ -12,6 +12,7 @@ import { swaggerSpec } from './config/swagger.js';
 import mediaRoutes from './modules/media/media.routes.js';
 import talleresRoutes from './modules/talleres/talleres.routes.js';
 import cochesRoutes from './modules/coches/coches.routes.js';
+import citasRoutes from './modules/citas/citas.routes.js';
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use('/api/tasks', tasksRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/talleres', talleresRoutes);
 app.use('/api/coches', cochesRoutes);
+app.use('/api/citas', citasRoutes);
 
 if (process.env.NODE_ENV !== 'test') {
   app.use('/api/auth', authLimiter, authRoutes);

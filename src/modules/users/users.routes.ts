@@ -4,10 +4,28 @@ import { requireRole } from '../../middleware/role.js';
 import { requireOwner } from '../../middleware/owner.js';
 import { validate } from '../../middleware/validate.js';
 import { updateUserSchema, updateProfileSchema, changePasswordSchema } from './users.schema.js';
-import { listUsersCtrl, getUserCtrl, meCtrl, updateUserCtrl, deleteUserCtrl, updateProfileCtrl, changePasswordCtrl } from './users.controller.js';
+import { listUsersCtrl, listClientsCtrl, getUserCtrl, meCtrl, updateUserCtrl, deleteUserCtrl, updateProfileCtrl, changePasswordCtrl } from './users.controller.js';
 import { getUserOwnerId } from './users.service.js';
 
 const router = Router();
+
+/**
+ * @swagger
+ * /api/users/clientes:
+ *   get:
+ *     summary: Lista los usuarios con rol CLIENTE
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de clientes
+ *       401:
+ *         description: No autorizado
+ *       403:
+ *         description: Acceso exclusivo para talleres
+ */
+router.get('/clientes', auth, requireRole('TALLER'), listClientsCtrl);
 
 /**
  * @swagger

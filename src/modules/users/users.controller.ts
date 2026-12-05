@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
-import { listUsers, findUserById, findUserByEmail, updateUser, deleteUser, updateProfile, changePassword } from './users.service.js';
+import { listUsers, listClients, findUserById, findUserByEmail, updateUser, deleteUser, updateProfile, changePassword } from './users.service.js';
+
 
 export async function listUsersCtrl(_req: Request, res: Response) {
   try {
@@ -123,6 +124,16 @@ export async function changePasswordCtrl(req: Request, res: Response) {
       return res.status(400).json({ message: error.message });
     }
     throw error;
+  }
+}
+
+export async function listClientsCtrl(_req: Request, res: Response) {
+  try {
+    const clients = await listClients();
+    res.json(clients);
+  } catch (error) {
+    console.error('Error al listar clientes:', error);
+    res.status(500).json({ message: 'Error al listar clientes' });
   }
 }
 
