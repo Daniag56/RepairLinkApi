@@ -8,6 +8,8 @@ describe('Auth Endpoints', () => {
   const testUser = {
     email: `test${Date.now()}@example.com`,
     name: 'Test User',
+    apellido1: 'Prueba',
+    telefono: '600123456',
     password: 'password123',
   };
 
@@ -72,7 +74,11 @@ describe('Auth Endpoints', () => {
     it('debe registrar un taller', async () => {
       const res = await request(app)
         .post('/api/auth/register')
-        .send({ ...testUser, email: `taller${Date.now()}@example.com`, role: 'TALLER' });
+        .send({
+          ...testUser,
+          email: `taller${Date.now()}@example.com`,
+          role: 'TALLER',
+        });
 
       expect(res.status).toBe(201);
       expect(res.body.user.role).toBe('TALLER');
@@ -81,7 +87,11 @@ describe('Auth Endpoints', () => {
     it('debe fallar con un rol que no existe', async () => {
       const res = await request(app)
         .post('/api/auth/register')
-        .send({ ...testUser, email: `admin${Date.now()}@example.com`, role: 'ADMIN' });
+        .send({
+          ...testUser,
+          email: `admin${Date.now()}@example.com`,
+          role: 'ADMIN',
+        });
 
       expect(res.status).toBe(400);
     });
@@ -89,7 +99,11 @@ describe('Auth Endpoints', () => {
     it('debe meter el rol en el token', async () => {
       const res = await request(app)
         .post('/api/auth/register')
-        .send({ ...testUser, email: `token${Date.now()}@example.com`, role: 'TALLER' });
+        .send({
+          ...testUser,
+          email: `token${Date.now()}@example.com`,
+          role: 'TALLER',
+        });
 
       const payload = jwt.decode(res.body.token, { json: true });
       expect(payload?.sub).toBe(res.body.user.id);
@@ -101,6 +115,8 @@ describe('Auth Endpoints', () => {
     const loginUser = {
       email: `login${Date.now()}@example.com`,
       name: 'Login User',
+      apellido1: 'Prueba',
+      telefono: '600123456',
       password: 'password123',
     };
 
@@ -124,8 +140,11 @@ describe('Auth Endpoints', () => {
       const failUser = {
         email: `fail${Date.now()}@example.com`,
         name: 'Fail User',
+        apellido1: 'Prueba',
+        telefono: '600123456',
         password: 'correctpass123',
       };
+
       await request(app).post('/api/auth/register').send(failUser);
 
       const res = await request(app)
@@ -144,14 +163,19 @@ describe('Auth Endpoints', () => {
         .post('/api/auth/login')
         .send({ email, password: 'password123' });
 
-      expect(aviso).toHaveBeenCalledWith(expect.stringContaining(`Login fallido para ${email}`));
+      expect(aviso).toHaveBeenCalledWith(
+        expect.stringContaining(`Login fallido para ${email}`)
+      );
       aviso.mockRestore();
     });
 
     it('debe fallar con email inexistente', async () => {
       const res = await request(app)
         .post('/api/auth/login')
-        .send({ email: `noexiste${Date.now()}@example.com`, password: 'password123' });
+        .send({
+          email: `noexiste${Date.now()}@example.com`,
+          password: 'password123',
+        });
 
       expect(res.status).toBe(401);
       expect(res.body.message).toBe('Credenciales inválidas');

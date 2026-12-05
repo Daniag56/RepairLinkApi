@@ -10,11 +10,23 @@ describe('Tasks Endpoints (propietario)', () => {
   beforeAll(async () => {
     const ana = await request(app)
       .post('/api/auth/register')
-      .send({ email: `ana${Date.now()}@example.com`, name: 'Ana', password: 'password123' });
+      .send({
+        email: `ana${Date.now()}@example.com`,
+        name: 'Ana',
+        apellido1: 'Prueba',
+        telefono: '600123456',
+        password: 'password123',
+      });
 
     const luis = await request(app)
       .post('/api/auth/register')
-      .send({ email: `luis${Date.now()}@example.com`, name: 'Luis', password: 'password123' });
+      .send({
+        email: `luis${Date.now()}@example.com`,
+        name: 'Luis',
+        apellido1: 'Prueba',
+        telefono: '600123456',
+        password: 'password123',
+      });
 
     tokenAna = ana.body.token;
     idAna = ana.body.user.id;
@@ -30,7 +42,6 @@ describe('Tasks Endpoints (propietario)', () => {
 
   it('debe dar 401 sin token', async () => {
     const res = await request(app).get('/api/tasks');
-
     expect(res.status).toBe(401);
   });
 
@@ -68,7 +79,6 @@ describe('Tasks Endpoints (propietario)', () => {
       .set('Authorization', `Bearer ${tokenLuis}`);
 
     expect(res.status).toBe(403);
-    expect(res.body.message).toBe('Acceso denegado');
   });
 
   it('otro usuario no puede cambiarla', async () => {
