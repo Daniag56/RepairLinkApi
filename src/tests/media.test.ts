@@ -8,6 +8,8 @@ describe('Media API', () => {
   const testUser = {
     email: `mediatest${Date.now()}@example.com`,
     name: 'Media Test',
+    apellido1: 'Prueba',
+    telefono: '600123456',
     password: 'Test1234',
   };
 

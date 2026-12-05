@@ -6,8 +6,25 @@
 
   export async function registerCtrl(req: Request, res: Response) {
     try {
-      const { email, name, password, role } = registerSchema.parse(req.body);
-      const data = await register(email, name, password, role);
+const {
+  email,
+  name,
+  apellido1,
+  apellido2,
+  telefono,
+  password,
+  role
+} = registerSchema.parse(req.body);
+
+const data = await register(
+  email,
+  name,
+  apellido1,
+  apellido2,
+  telefono,
+  password,
+  role
+);
       res.status(201).json(data);
     } catch (e: any) {
       if (e.message === 'Email ya registrado') {

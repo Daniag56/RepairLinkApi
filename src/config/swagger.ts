@@ -171,6 +171,73 @@ AuthResponse: {
           },
         },
 
+                Taller: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            cif: { type: 'string' },
+            nombreTaller: { type: 'string' },
+            tipoTaller: { type: 'string' },
+            direccionTaller: { type: 'string' },
+            puntosTaller: { type: 'number', default: 0 },
+            horarioTaller: { type: 'string' },
+            userId: { type: 'integer' },
+          },
+        },
+        CreateTallerInput: {
+          type: 'object',
+          required: ['cif', 'nombreTaller', 'tipoTaller', 'direccionTaller', 'horarioTaller'],
+          properties: {
+            cif: { type: 'string' },
+            nombreTaller: { type: 'string' },
+            tipoTaller: { type: 'string' },
+            direccionTaller: { type: 'string' },
+            puntosTaller: { type: 'number', minimum: 0 },
+            horarioTaller: { type: 'string' },
+          },
+        },
+        UpdateTallerInput: {
+          type: 'object',
+          properties: {
+            cif: { type: 'string' },
+            nombreTaller: { type: 'string' },
+            tipoTaller: { type: 'string' },
+            direccionTaller: { type: 'string' },
+            puntosTaller: { type: 'number', minimum: 0 },
+            horarioTaller: { type: 'string' },
+          },
+        },
+        Coche: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            matricula: { type: 'string' },
+            modelo: { type: 'string' },
+            marca: { type: 'string' },
+            numeroBastidor: { type: 'string' },
+            userId: { type: 'integer' },
+          },
+        },
+        CreateCocheInput: {
+          type: 'object',
+          required: ['matricula', 'modelo', 'marca', 'numeroBastidor'],
+          properties: {
+            matricula: { type: 'string' },
+            modelo: { type: 'string' },
+            marca: { type: 'string' },
+            numeroBastidor: { type: 'string' },
+          },
+        },
+        UpdateCocheInput: {
+          type: 'object',
+          properties: {
+            matricula: { type: 'string' },
+            modelo: { type: 'string' },
+            marca: { type: 'string' },
+            numeroBastidor: { type: 'string' },
+          },
+        },
+
       },
     },
     tags: [
@@ -189,6 +256,14 @@ AuthResponse: {
             {
         name: 'Media',
         description: 'Gestión de archivos multimedia',
+      },
+            {
+        name: 'Talleres',
+        description: 'Gestión de perfiles de talleres',
+      },
+      {
+        name: 'Coches',
+        description: 'Gestión de coches de los clientes',
       },
     ],
   },

@@ -4,12 +4,30 @@ import type { Role } from '@prisma/client';
 import { env } from '../../config/env.js';
 
 
-export async function createUser(email: string, name: string, passwordHash: string, role?: Role) {
-  return prisma.user.create({ 
-    data: { email, name, passwordHash, ...(role !== undefined ? { role } : {}) }, 
-    select: { id: true, email: true, name: true, role: true, createdAt: true } 
+
+export async function createUser(
+  email: string,
+  name: string,
+  apellido1: string,
+  apellido2: string | undefined,
+  telefono: string,
+  passwordHash: string,
+  role?: Role
+) {
+  return prisma.user.create({
+    data: {
+      email,
+      name,
+      apellido1,
+      ...(apellido2 !== undefined ? { apellido2 } : {}),
+      telefono,
+      passwordHash,
+      ...(role !== undefined ? { role } : {})
+    },
+    select: { id: true, email: true, name: true, role: true, createdAt: true }
   });
 }
+
 
 export async function findUserByEmail(email: string) {
   return prisma.user.findUnique({ where: { email } });
