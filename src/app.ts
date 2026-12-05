@@ -10,6 +10,8 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { swaggerSpec } from './config/swagger.js';
 import mediaRoutes from './modules/media/media.routes.js';
+import talleresRoutes from './modules/talleres/talleres.routes.js';
+import cochesRoutes from './modules/coches/coches.routes.js';
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/users', usersRoutes);
 app.use('/api/tasks', tasksRoutes);
 app.use('/api/media', mediaRoutes);
+app.use('/api/talleres', talleresRoutes);
+app.use('/api/coches', cochesRoutes);
 
 if (process.env.NODE_ENV !== 'test') {
   app.use('/api/auth', authLimiter, authRoutes);
