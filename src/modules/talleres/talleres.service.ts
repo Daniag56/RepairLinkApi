@@ -61,3 +61,9 @@ export async function deleteTaller(id: number) {
     where: { id },
   });
 }
+
+export async function listTalleres() {
+  return prisma.taller.findMany();
+}
+
+

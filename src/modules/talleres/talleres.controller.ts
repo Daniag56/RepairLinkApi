@@ -4,6 +4,7 @@ import {
   findTallerByUserId,
   updateTaller,
   deleteTaller,
+  listTalleres,
 } from './talleres.service.js';
 
 function handlePrismaError(error: any, res: Response) {
@@ -70,6 +71,14 @@ export async function deleteMyTallerCtrl(req: Request, res: Response) {
     await deleteTaller(taller.id);
     return res.status(204).send();
   } catch (error) {
+    return handlePrismaError(error, res);
+  }
+}
+
+export async function listTalleresCtrl(req: Request, res: Response) {
+  try{
+    return res.json(await listTalleres());
+  }catch(error){
     return handlePrismaError(error, res);
   }
 }

@@ -113,4 +113,21 @@ describe('Talleres API', () => {
 
     expect(res.status).toBe(204);
   });
+
+  it('debe impedir listar talleres sin autenticación', async () => {
+    const res = await request(app).get('/api/talleres');
+    expect(res.status).toBe(401);
+  });
+
+  it('debe listar los talleres a un cliente', async () => {
+    const res = await request(app)
+      .get('/api/talleres')
+      .set('Authorization', `Bearer ${clienteToken}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+
 });
+
+
