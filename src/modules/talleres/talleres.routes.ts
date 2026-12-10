@@ -8,6 +8,7 @@ import {
   getMyTallerCtrl,
   updateMyTallerCtrl,
   deleteMyTallerCtrl,
+  listTalleresCtrl,
 } from './talleres.controller.js';
 
 const router = Router();
@@ -38,6 +39,23 @@ const router = Router();
  */
 router.post('/', auth, requireRole('TALLER'), validate(createTallerSchema), createTallerCtrl);
 
+/**
+ * @swagger
+ * /api/talleres:
+ *   get:
+ *     summary: Lista todos los talleres (para el cliente)
+ *     tags: [Talleres]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de talleres
+ *       401:
+ *         description: No autorizado
+ *       403:
+ *         description: Se requiere el rol CLIENTE
+ */
+router.get('/', auth, requireRole('CLIENTE'), listTalleresCtrl);
 /**
  * @swagger
  * /api/talleres/me:
