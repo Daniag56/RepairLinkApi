@@ -1,70 +1,199 @@
-export type EstadoCita =
-  | 'PENDIENTE'
-  | 'CONFIRMADA'
-  | 'RECHAZADA'
-  | 'CANCELADA';
+import { prisma } from '../../config/db.js';
+import type { EstadoCita as PrismaEstadoCita, Prisma, Role } from '@prisma/client';
+import type { CreateCitaInput } from './citas.schema.js';
 
-export interface Cita {
-  id: number;
-  clienteId: number;
-  tallerId: number;
-  cocheId: number;
-  fecha: string;
-  hora: string;
-  motivo: string;
-  descripcion: string;
-  estado: EstadoCita;
-}
+export type EstadoCita = PrismaEstadoCita;
 
-let citas: Cita[] = [
-  {
-    id: 1,
-    clienteId: 1,
-    tallerId: 2,
-    cocheId: 1,
-    fecha: '2026-12-10',
-    hora: '10:00',
-    motivo: 'Revisión general',
-    descripcion: 'Revisión periódica del vehículo',
-    estado: 'PENDIENTE',
-  },
-];
-
-let siguienteId = 2;
-
-export function listCitas(): Cita[] {
-  return citas;
-}
-
-export function getCitaById(id: number): Cita | undefined {
-  return citas.find((cita) => cita.id === id);
-}
-
-export function createCita(
-  data: Omit<Cita, 'id' | 'estado'>,
-): Cita {
-  const nuevaCita: Cita = {
-    id: siguienteId++,
-    ...data,
-    estado: 'PENDIENTE',
+type CitaConPropietario = Prisma.CitaGetPayload<{
+  include: {
+    coche: {
+      select: {
+        userId: true;
+      };
+    };
   };
+}>;
 
-  citas.push(nuevaCita);
-  return nuevaCita;
+// Conservamos clienteId en la respuesta de la API,
+// pero lo obtenemos del propietario del coche.
+function formatoCita(cita: CitaConPropietario) {
+  const { coche, fecha, ...datosCita } = cita;
+
+  return {
+    ...datosCita,
+    clienteId: coche.userId,
+    fecha: fecha.toISOString().slice(0, 10),
+  };
 }
 
-export function updateCitaEstado(
+// Lista las citas del usuario según su rol.
+export async function listCitas(userId: number, role: Role) {
+  const where: Prisma.CitaWhereInput =
+    role === 'CLIENTE'
+      ? { coche: { is: { userId } } }
+      : { taller: { is: { userId } } };
+
+  const citas = await prisma.cita.findMany({
+    where,
+    include: {
+      coche: {
+        select: {
+          userId: true,
+        },
+      },
+    },
+    orderBy: {
+      fecha: 'asc',
+    },
+  });
+
+  return citas.map(formatoCita);
+}
+
+// Busca una cita comprobando que pertenece al usuario.
+export async function getCitaById(
+  id: number,
+  userId: number,
+  role: Role,
+) {
+  const where: Prisma.CitaWhereInput =
+    role === 'CLIENTE'
+      ? { id, coche: { is: { userId } } }
+      : { id, taller: { is: { userId } } };
+
+  const cita = await prisma.cita.findFirst({
+    where,
+    include: {
+      coche: {
+        select: {
+          userId: true,
+        },
+      },
+    },
+  });
+
+  return cita ? formatoCita(cita) : null;
+}
+
+// Crea una cita para un coche que pertenezca al cliente.
+export async function createCita(
+  data: CreateCitaInput,
+  userId: number,
+) {
+  const coche = await prisma.coche.findFirst({
+    where: {
+      id: data.cocheId,
+      userId,
+    },
+  });
+
+  if (!coche) {
+    return null;
+  }
+
+  const taller = await prisma.taller.findUnique({
+    where: {
+      id: data.tallerId,
+    },
+  });
+
+  if (!taller) {
+    return null;
+  }
+
+  const cita = await prisma.cita.create({
+    data: {
+      tallerId: data.tallerId,
+      cocheId: data.cocheId,
+      fecha: new Date(`${data.fecha}T00:00:00.000Z`),
+      hora: data.hora,
+      motivo: data.motivo,
+      descripcion: data.descripcion,
+    },
+    include: {
+      coche: {
+        select: {
+          userId: true,
+        },
+      },
+    },
+  });
+
+  return formatoCita(cita);
+}
+
+// Solo permite al taller propietario cambiar el estado.
+export async function updateCitaEstado(
   id: number,
   estado: EstadoCita,
-): Cita | undefined {
-  const cita = getCitaById(id);
+  userId: number,
+) {
+  const citaExistente = await prisma.cita.findFirst({
+    where: {
+      id,
+      taller: {
+        is: {
+          userId,
+        },
+      },
+    },
+  });
 
-  if (!cita) return undefined;
+  if (!citaExistente) {
+    return null;
+  }
 
-  cita.estado = estado;
-  return cita;
+  const cita = await prisma.cita.update({
+    where: {
+      id,
+    },
+    data: {
+      estado,
+    },
+    include: {
+      coche: {
+        select: {
+          userId: true,
+        },
+      },
+    },
+  });
+
+  return formatoCita(cita);
 }
 
-export function cancelCita(id: number): Cita | undefined {
-  return updateCitaEstado(id, 'CANCELADA');
+// Solo permite al propietario del coche cancelar su cita.
+export async function cancelCita(id: number, userId: number) {
+  const citaExistente = await prisma.cita.findFirst({
+    where: {
+      id,
+      coche: {
+        is: {
+          userId,
+        },
+      },
+    },
+  });
+
+  if (!citaExistente) {
+    return null;
+  }
+
+  const cita = await prisma.cita.update({
+    where: {
+      id,
+    },
+    data: {
+      estado: 'CANCELADA',
+    },
+    include: {
+      coche: {
+        select: {
+          userId: true,
+        },
+      },
+    },
+  });
+
+  return formatoCita(cita);
 }

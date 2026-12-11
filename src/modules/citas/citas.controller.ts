@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import {
   listCitas,
   getCitaById,
@@ -8,82 +8,141 @@ import {
   type EstadoCita,
 } from './citas.service.js';
 
-export function listCitasCtrl(_req: Request, res: Response) {
-  return res.json(listCitas());
+import type { CreateCitaInput } from './citas.schema.js';
+
+export async function listCitasCtrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
+
+    const citas = await listCitas(req.user.sub, req.user.role);
+
+    return res.json(citas);
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function getCitaCtrl(req: Request, res: Response) {
-  const id = Number(req.params.id);
+export async function getCitaCtrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: 'ID de cita inválido' });
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: 'ID de cita inválido' });
+    }
+
+    const cita = await getCitaById(
+      id,
+      req.user.sub,
+      req.user.role,
+    );
+
+    if (!cita) {
+      return res.status(404).json({ message: 'Cita no encontrada' });
+    }
+
+    return res.json(cita);
+  } catch (error) {
+    next(error);
   }
-
-  const cita = getCitaById(id);
-
-  if (!cita) {
-    return res.status(404).json({ message: 'Cita no encontrada' });
-  }
-
-  return res.json(cita);
 }
 
-export function createCitaCtrl(req: Request, res: Response) {
-  const { tallerId, cocheId, fecha, hora, motivo, descripcion } = req.body;
+export async function createCitaCtrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
 
-  const nuevaCita = createCita({
-    clienteId: req.user!.sub,
-    tallerId,
-    cocheId,
-    fecha,
-    hora,
-    motivo,
-    descripcion,
-  });
+    const datos = req.body as CreateCitaInput;
 
-  return res.status(201).json(nuevaCita);
+    const nuevaCita = await createCita(datos, req.user.sub);
+
+    if (!nuevaCita) {
+      return res.status(404).json({
+        message: 'El coche o el taller no existen, o el coche no pertenece al usuario',
+      });
+    }
+
+    return res.status(201).json(nuevaCita);
+  } catch (error) {
+    next(error);
+  }
 }
 
-export function updateCitaEstadoCtrl(req: Request, res: Response) {
-  const id = Number(req.params.id);
-  const { estado } = req.body;
+export async function updateCitaEstadoCtrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: 'ID de cita inválido' });
+    const id = Number(req.params.id);
+    const { estado } = req.body as { estado: EstadoCita };
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: 'ID de cita inválido' });
+    }
+
+    const cita = await updateCitaEstado(
+      id,
+      estado,
+      req.user.sub,
+    );
+
+    if (!cita) {
+      return res.status(404).json({ message: 'Cita no encontrada' });
+    }
+
+    return res.json(cita);
+  } catch (error) {
+    next(error);
   }
-
-  const estadosValidos: EstadoCita[] = [
-    'PENDIENTE',
-    'CONFIRMADA',
-    'RECHAZADA',
-    'CANCELADA',
-  ];
-
-  if (!estadosValidos.includes(estado)) {
-    return res.status(400).json({ message: 'Estado de cita inválido' });
-  }
-
-  const cita = updateCitaEstado(id, estado);
-
-  if (!cita) {
-    return res.status(404).json({ message: 'Cita no encontrada' });
-  }
-
-  return res.json(cita);
 }
 
-export function cancelCitaCtrl(req: Request, res: Response) {
-  const id = Number(req.params.id);
+export async function cancelCitaCtrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: 'ID de cita inválido' });
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: 'ID de cita inválido' });
+    }
+
+    const cita = await cancelCita(id, req.user.sub);
+
+    if (!cita) {
+      return res.status(404).json({ message: 'Cita no encontrada' });
+    }
+
+    return res.json(cita);
+  } catch (error) {
+    next(error);
   }
-
-  const cita = cancelCita(id);
-
-  if (!cita) {
-    return res.status(404).json({ message: 'Cita no encontrada' });
-  }
-
-  return res.json(cita);
 }
