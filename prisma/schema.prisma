@@ -47,6 +47,8 @@ model Taller {
 
   userId Int  @unique
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  citas Cita[]
 }
 
 model Coche {
@@ -58,6 +60,8 @@ model Coche {
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  citas Cita[]
 }
 
 model Task {
@@ -87,4 +91,28 @@ model Media {
 
   @@index([userId])
   @@index([createdAt])
+}
+
+// Para que el estado de cita sea solo esos
+
+enum EstadoCita {
+  PENDIENTE
+  CONFIRMADA
+  RECHAZADA
+  CANCELADA
+  COMPLETADA
+} 
+
+model Cita {
+  id          Int         @id @default(autoincrement())
+  tallerId    Int
+  cocheId     Int
+  fecha       DateTime
+  hora        String
+  motivo      String
+  descripcion String?
+  estado      EstadoCita  @default(PENDIENTE)
+
+  taller  Taller @relation(fields: [tallerId], references: [id])
+  coche   Coche  @relation(fields: [cocheId], references: [id])
 }
