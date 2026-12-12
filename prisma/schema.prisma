@@ -101,18 +101,53 @@ enum EstadoCita {
   RECHAZADA
   CANCELADA
   COMPLETADA
-} 
+}
 
 model Cita {
-  id          Int         @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   tallerId    Int
   cocheId     Int
   fecha       DateTime
   hora        String
   motivo      String
   descripcion String?
-  estado      EstadoCita  @default(PENDIENTE)
+  estado      EstadoCita @default(PENDIENTE)
 
-  taller  Taller @relation(fields: [tallerId], references: [id])
-  coche   Coche  @relation(fields: [cocheId], references: [id])
+  taller   Taller    @relation(fields: [tallerId], references: [id])
+  coche    Coche     @relation(fields: [cocheId], references: [id])
+  servicio Servicio?
+}
+
+enum EstadoServicio {
+  PENDIENTE
+  EN_REVISION
+  EN_REPARACION
+  ESPERANDO_REPUESTOS
+  COMPLETADO
+  CANCELADO
+}
+
+model Servicio {
+  id          Int            @id @default(autoincrement())
+  citaId      Int            @unique
+  fechaInicio DateTime       @default(now())
+  fechaFin    DateTime?
+  estado      EstadoServicio @default(PENDIENTE)
+
+  cita      Cita                @relation(fields: [citaId], references: [id], onDelete: Cascade)
+  historial HistorialServicio[]
+
+  @@index([estado])
+}
+
+model HistorialServicio {
+  id          Int            @id @default(autoincrement())
+  servicioId  Int
+  estado      EstadoServicio
+  descripcion String
+  fecha       DateTime       @default(now())
+
+  servicio Servicio @relation(fields: [servicioId], references: [id], onDelete: Cascade)
+
+  @@index([servicioId, fecha])
 }
