@@ -10,7 +10,7 @@ describe('Coches API', () => {
     matricula: `TEST${Date.now()}`,
     modelo: 'Ibiza',
     marca: 'Seat',
-    numeroBastidor: `BASTIDOR${Date.now()}`,
+    numeroBastidor: `BAST${Date.now()}`,
   };
 
   beforeAll(async () => {
