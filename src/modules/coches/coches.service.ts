@@ -22,6 +22,26 @@ export async function listUserCoches(userId: number) {
   return prisma.coche.findMany({
     where: { userId },
     orderBy: { id: 'asc' },
+    include: {
+      citas: {
+        where: { servicio: { isNot: null } },
+        orderBy: { fecha: 'desc' },
+        take: 1,
+        select: {
+          taller: { select: { nombreTaller: true } },
+          servicio: {
+            select: {
+              estado: true,
+              historial: {
+                orderBy: { fecha: 'desc' },
+                take: 1,
+                select: { descripcion: true },
+              },
+            },
+          },
+        },
+      },
+    },
   });
 }
 
