@@ -115,3 +115,34 @@ export async function listClients() {
   });
 }
 
+// Esta función sirve para obtener los clientes JUNTO a sus coches
+export async function findClientById(id: number) {
+  return prisma.user.findFirst({
+    where: {
+      id,
+      role: 'CLIENTE',
+    },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      apellido1: true,
+      apellido2: true,
+      telefono: true,
+      role: true,
+      createdAt: true,
+      coches: {
+        select: {
+          id: true,
+          matricula: true,
+          marca: true,
+          modelo: true,
+          numeroBastidor: true,
+        },
+        orderBy: {
+          id: 'asc',
+        },
+      },
+    },
+  });
+}
