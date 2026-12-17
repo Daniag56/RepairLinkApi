@@ -1,4 +1,6 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/db.js';
+type EstadoReparacion = Prisma.CocheGetPayload<{}>['estado'];
 
 export async function createCoche(data: {
   matricula: string;
@@ -6,15 +8,21 @@ export async function createCoche(data: {
   marca: string;
   numeroBastidor: string;
   userId: number;
+  trabajo?: string;
+  estado?: EstadoReparacion;
+  fechaEntrada?: Date;
 }) {
   return prisma.coche.create({
-    data: {
-      matricula: data.matricula,
-      modelo: data.modelo,
-      marca: data.marca,
-      numeroBastidor: data.numeroBastidor,
-      userId: data.userId,
-    },
+data: {
+  matricula: data.matricula,
+  modelo: data.modelo,
+  marca: data.marca,
+  numeroBastidor: data.numeroBastidor,
+  userId: data.userId,
+  ...(data.trabajo !== undefined && { trabajo: data.trabajo }),
+  ...(data.estado !== undefined && { estado: data.estado }),
+  ...(data.fechaEntrada !== undefined && { fechaEntrada: data.fechaEntrada }),
+},
   });
 }
 
@@ -67,6 +75,9 @@ export async function updateCoche(
     modelo?: string;
     marca?: string;
     numeroBastidor?: string;
+    trabajo?: string | null;
+    estado?: EstadoReparacion;
+    fechaEntrada?: Date;
   }
 ) {
   return prisma.coche.update({
