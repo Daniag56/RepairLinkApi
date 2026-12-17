@@ -4,7 +4,7 @@ import { requireRole } from '../../middleware/role.js';
 import { requireOwner } from '../../middleware/owner.js';
 import { validate } from '../../middleware/validate.js';
 import { updateUserSchema, updateProfileSchema, changePasswordSchema } from './users.schema.js';
-import { listUsersCtrl, listClientsCtrl, getUserCtrl, meCtrl, updateUserCtrl, deleteUserCtrl, updateProfileCtrl, changePasswordCtrl } from './users.controller.js';
+import { listUsersCtrl, listClientsCtrl, getClientCtrl, getUserCtrl, meCtrl, updateUserCtrl, deleteUserCtrl, updateProfileCtrl, changePasswordCtrl } from './users.controller.js';
 import { getUserOwnerId } from './users.service.js';
 
 const router = Router();
@@ -26,6 +26,38 @@ const router = Router();
  *         description: Acceso exclusivo para talleres
  */
 router.get('/clientes', auth, requireRole('TALLER'), listClientsCtrl);
+
+
+/**
+ * @swagger
+ * /api/users/clientes/{id}:
+ *   get:
+ *     summary: Obtiene un cliente por ID junto con sus coches
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID del cliente
+ *     responses:
+ *       200:
+ *         description: Cliente y sus coches obtenidos correctamente
+ *       400:
+ *         description: ID inválido
+ *       401:
+ *         description: No autorizado
+ *       403:
+ *         description: Acceso exclusivo para talleres
+ *       404:
+ *         description: Cliente no encontrado
+ *       500:
+ *         description: Error interno del servidor
+ */
+router.get('/clientes/:id', auth, requireRole('TALLER'), getClientCtrl);
 
 /**
  * @swagger

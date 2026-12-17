@@ -221,4 +221,59 @@ describe('Users Endpoints', () => {
       expect(res.body.name).toBe('Nombre Propio');
     });
   });
+
+    describe('GET /api/users/clientes', () => {
+    it('debe listar clientes si es un taller', async () => {
+      const res = await request(app)
+        .get('/api/users/clientes')
+        .set('Authorization', `Bearer ${tallerToken}`);
+
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.body.some((cliente: any) => cliente.id === userId)).toBe(true);
+    });
+
+    it('debe dar 403 si es un cliente', async () => {
+      const res = await request(app)
+        .get('/api/users/clientes')
+        .set('Authorization', `Bearer ${authToken}`);
+
+      expect(res.status).toBe(403);
+    });
+
+    it('debe fallar sin autenticación', async () => {
+      const res = await request(app).get('/api/users/clientes');
+
+      expect(res.status).toBe(401);
+    });
+  });
+
+  describe('GET /api/users/clientes/:id', () => {
+    it('debe obtener la ficha de un cliente con sus coches', async () => {
+      const res = await request(app)
+        .get(`/api/users/clientes/${userId}`)
+        .set('Authorization', `Bearer ${tallerToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBe(userId);
+      expect(res.body.role).toBe('CLIENTE');
+      expect(Array.isArray(res.body.coches)).toBe(true);
+    });
+
+    it('debe devolver 404 si el cliente no existe', async () => {
+      const res = await request(app)
+        .get('/api/users/clientes/99999')
+        .set('Authorization', `Bearer ${tallerToken}`);
+
+      expect(res.status).toBe(404);
+    });
+
+    it('debe fallar si no hay autenticación', async () => {
+      const res = await request(app)
+        .get(`/api/users/clientes/${userId}`);
+
+      expect(res.status).toBe(401);
+    });
+  });
+  
 });

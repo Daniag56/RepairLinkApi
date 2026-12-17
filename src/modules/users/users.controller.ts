@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { listUsers, listClients, findUserById, findUserByEmail, updateUser, deleteUser, updateProfile, changePassword } from './users.service.js';
+import { listUsers, listClients, findUserById, findUserByEmail, updateUser, deleteUser, updateProfile, changePassword, findClientById } from './users.service.js';
 
 
 export async function listUsersCtrl(_req: Request, res: Response) {
@@ -137,5 +137,27 @@ export async function listClientsCtrl(_req: Request, res: Response) {
   }
 }
 
+//Buscar un cliente por su ID
+
+export async function getClientCtrl(req: Request, res: Response) {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: 'ID inválido' });
+    }
+
+    const client = await findClientById(id);
+
+    if (!client) {
+      return res.status(404).json({ message: 'Cliente no encontrado' });
+    }
+
+    return res.json(client);
+  } catch (error) {
+    console.error('Error al obtener cliente:', error);
+    return res.status(500).json({ message: 'Error al obtener cliente' });
+  }
+}
 
 
