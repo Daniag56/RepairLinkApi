@@ -11,6 +11,7 @@ import {
   getCocheCtrl,
   updateCocheCtrl,
   deleteCocheCtrl,
+  listTallerCochesCtrl
 } from './coches.controller.js';
 
 const router = Router();
@@ -65,6 +66,28 @@ router.post('/', auth, requireRole('CLIENTE'), validate(createCocheSchema), crea
  */
 router.get('/', auth, requireRole('CLIENTE'), listCochesCtrl);
 
+
+/**
+ * @swagger
+ * /api/coches/taller:
+ *   get:
+ *     summary: Obtener los coches del taller autenticado
+ *     description: Devuelve los coches que tienen una cita en el taller del usuario autenticado, incluyendo sus servicios e historial.
+ *     tags:
+ *       - Coches
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista de coches del taller
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: El usuario no tiene permisos de taller
+ *       500:
+ *         description: Error interno del servidor
+ */
+router.get('/taller', auth, requireRole('TALLER'), listTallerCochesCtrl);
 /**
  * @swagger
  * /api/coches/{id}:

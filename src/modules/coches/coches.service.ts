@@ -91,3 +91,46 @@ export async function deleteCoche(id: number) {
     where: { id },
   });
 }
+
+// Listar coches asociados a un taller
+// Busca los coches que tienen alguna cita en ese taller y devuelve sus citas, 
+// servicios e historial. Cada coche aparece una sola vez.
+export async function listTallerCoches(tallerUserId: number) {
+  return prisma.coche.findMany({
+    where: {
+      citas: {
+        some: {
+          taller: {
+            userId: tallerUserId,
+          },
+        },
+      },
+    },
+    include: {
+      citas: {
+        where: {
+          taller: {
+            userId: tallerUserId,
+          },
+        },
+        orderBy: {
+          fecha: 'desc',
+        },
+        include: {
+          servicio: {
+            include: {
+              historial: {
+                orderBy: {
+                  fecha: 'asc',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      id: 'asc',
+    },
+  });
+}

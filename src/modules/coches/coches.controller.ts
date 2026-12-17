@@ -5,6 +5,7 @@ import {
   findCocheById,
   updateCoche,
   deleteCoche,
+  listTallerCoches
 } from './coches.service.js';
 
 function handlePrismaError(error: any, res: Response) {
@@ -57,6 +58,16 @@ export async function deleteCocheCtrl(req: Request, res: Response) {
   try {
     await deleteCoche(Number(req.params.id));
     return res.status(204).send();
+  } catch (error) {
+    return handlePrismaError(error, res);
+  }
+}
+
+// obtiene el ID del taller autenticado, busca sus coches y devuelve el resultado.
+export async function listTallerCochesCtrl(req: Request, res: Response) {
+  try {
+    const coches = await listTallerCoches(req.user!.sub);
+    return res.json(coches);
   } catch (error) {
     return handlePrismaError(error, res);
   }
